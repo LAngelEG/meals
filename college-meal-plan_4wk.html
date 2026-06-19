@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Quick &amp; Easy 🌮</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#E63946; --orange:#F4A261; --yellow:#E9C46A; --green:#2A9D8F;
+  --dark:#131320; --card:#1c1c2e; --card2:#22223b;
+  --text:#f0f0f5; --muted:#8888aa; --border:rgba(255,255,255,0.07);
+  --safe-bottom:env(safe-area-inset-bottom,16px); --nav-h:64px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;background:var(--dark);color:var(--text);
+  font-family:'Nunito',sans-serif;font-size:15px;-webkit-font-smoothing:antialiased;}
+#app{display:flex;flex-direction:column;height:100dvh;height:100vh;}
+#screens{flex:1;overflow:hidden;position:relative;}
+.screen{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+  padding-bottom:calc(var(--nav-h) + var(--safe-bottom) + 20px);
+  display:none;background:var(--dark);}
+.screen.active{display:block;}
+
+/* ── BOTTOM NAV ── */
+#bottom-nav{height:calc(var(--nav-h) + var(--safe-bottom));padding-bottom:var(--safe-bottom);
+  background:rgba(19,19,32,0.97);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-top:1px solid var(--border);display:flex;z-index:100;flex-shrink:0;}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;background:none;border:none;color:var(--muted);font-family:'Nunito',sans-serif;
+  font-size:10px;font-weight:700;cursor:pointer;transition:color .15s;padding-top:8px;
+  letter-spacing:.3px;text-transform:uppercase;}
+.nav-btn .ni{font-size:22px;line-height:1;transition:transform .15s;}
+.nav-btn.active{color:var(--orange);}
+.nav-btn.active .ni{transform:scale(1.15);}
+
+/* ── PAGE HEADER ── */
+.ph{padding:20px 16px 10px;background:linear-gradient(180deg,rgba(230,57,70,.1) 0%,transparent 100%);}
+.ph-title{font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:2px;color:var(--orange);line-height:1;}
+.ph-sub{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-top:2px;}
+
+/* ── WEEK TAB BAR ── */
+.week-tabs{display:flex;gap:0;padding:0 16px;margin-bottom:14px;overflow-x:auto;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none;}
+.week-tabs::-webkit-scrollbar{display:none;}
+.wtab{flex-shrink:0;background:var(--card);border:1px solid var(--border);
+  padding:9px 18px;font-family:'Nunito',sans-serif;font-weight:800;font-size:13px;
+  color:var(--muted);cursor:pointer;transition:all .15s;white-space:nowrap;}
+.wtab:first-child{border-radius:10px 0 0 10px;}
+.wtab:last-child{border-radius:0 10px 10px 0;}
+.wtab:not(:first-child){border-left:none;}
+.wtab.active{background:var(--red);color:#fff;border-color:var(--red);z-index:1;position:relative;}
+
+/* ── HOME ── */
+.hero{padding:28px 20px 20px;text-align:center;
+  background:radial-gradient(ellipse at 50% 0%,rgba(230,57,70,.18) 0%,transparent 70%);}
+.hero-emoji{font-size:3.5rem;display:block;margin-bottom:6px;}
+.hero-title{font-family:'Bebas Neue',sans-serif;font-size:3rem;letter-spacing:4px;line-height:1;
+  background:linear-gradient(135deg,var(--red),var(--orange),var(--yellow));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero-sub{color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:2px;margin-top:5px;}
+.stat-row{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:0 16px;margin-bottom:16px;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;text-align:center;}
+.stat-icon{font-size:1.5rem;margin-bottom:4px;}
+.stat-val{font-family:'Bebas Neue',sans-serif;font-size:1.6rem;color:var(--orange);letter-spacing:1px;line-height:1;}
+.stat-lbl{font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-top:2px;}
+.qn-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px;margin-bottom:16px;}
+.qn-btn{background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:16px 12px;display:flex;align-items:center;gap:10px;cursor:pointer;
+  color:var(--text);font-family:'Nunito',sans-serif;font-size:13px;font-weight:800;text-align:left;width:100%;}
+.qn-btn:active{background:var(--card2);}
+.qn-icon{font-size:1.8rem;flex-shrink:0;}
+.tip-banner{margin:0 16px 16px;background:rgba(233,196,106,.08);border:1px solid rgba(233,196,106,.2);
+  border-radius:12px;padding:12px 14px;font-size:13px;color:var(--yellow);font-weight:600;line-height:1.5;}
+.tip-banner strong{display:block;font-size:10px;text-transform:uppercase;letter-spacing:1px;margin-bottom:3px;opacity:.7;}
+
+/* ── SCHEDULE ── */
+.day-card{margin:0 16px 10px;background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+.day-label{padding:9px 14px;background:rgba(230,57,70,.1);font-family:'Bebas Neue',sans-serif;
+  font-size:1rem;letter-spacing:2px;color:var(--yellow);border-bottom:1px solid var(--border);}
+.meal-row{padding:10px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;cursor:pointer;}
+.meal-row:last-child{border-bottom:none;}
+.meal-row:active{background:rgba(255,255,255,.03);}
+.mti{font-size:1.1rem;flex-shrink:0;width:26px;text-align:center;}
+.mi{flex:1;min-width:0;}
+.mn{font-weight:800;font-size:14px;line-height:1.3;}
+.mb{display:flex;gap:5px;flex-wrap:wrap;margin-top:3px;}
+.badge{font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;letter-spacing:.3px;white-space:nowrap;text-transform:uppercase;}
+.bmx{background:rgba(230,57,70,.2);color:#ff8589;}
+.bus{background:rgba(244,162,97,.2);color:var(--orange);}
+.bit{background:rgba(42,157,143,.2);color:#5dd6ca;}
+.bt{background:rgba(255,255,255,.06);color:var(--muted);}
+.ma{color:var(--muted);font-size:16px;flex-shrink:0;}
+
+/* ── RECIPES ── */
+.fp{display:flex;gap:8px;padding:0 16px;margin-bottom:12px;overflow-x:auto;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none;}
+.fp::-webkit-scrollbar{display:none;}
+.fpill{flex-shrink:0;background:var(--card);border:1px solid var(--border);border-radius:20px;
+  padding:8px 14px;font-family:'Nunito',sans-serif;font-weight:700;font-size:12px;
+  color:var(--muted);cursor:pointer;white-space:nowrap;transition:all .15s;}
+.fpill.active{background:var(--red);color:#fff;border-color:var(--red);}
+.rlist{padding:0 16px;}
+.rc{background:var(--card);border:1px solid var(--border);border-radius:14px;margin-bottom:10px;overflow:hidden;}
+.rh{padding:14px;display:flex;align-items:center;gap:12px;cursor:pointer;user-select:none;-webkit-user-select:none;}
+.rh:active{background:rgba(255,255,255,.03);}
+.re{font-size:2.1rem;flex-shrink:0;}
+.rmc{flex:1;min-width:0;}
+.rt{font-weight:800;font-size:15px;line-height:1.3;}
+.rmb{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px;}
+.rr{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0;}
+.rcost{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;color:var(--green);letter-spacing:1px;line-height:1;}
+.rcost-sub{font-size:9px;color:var(--muted);font-weight:700;text-transform:uppercase;}
+.xicon{font-size:18px;color:var(--muted);transition:transform .2s;}
+.rc.open .xicon{transform:rotate(180deg);}
+.rb{display:none;padding:0 14px 14px;border-top:1px solid var(--border);}
+.rc.open .rb{display:block;}
+.rl{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:700;margin:12px 0 7px;}
+.iw{display:flex;flex-wrap:wrap;gap:6px;}
+.ic{background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:8px;
+  padding:4px 10px;font-size:12px;color:#b0b0cc;}
+.sol{list-style:none;counter-reset:steps;}
+.sol li{counter-increment:steps;display:flex;gap:10px;padding:8px 0;
+  border-bottom:1px solid var(--border);font-size:13px;line-height:1.55;color:#c0c0dc;align-items:flex-start;}
+.sol li:last-child{border-bottom:none;}
+.sol li::before{content:counter(steps);min-width:22px;height:22px;background:var(--red);
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:900;color:#fff;flex-shrink:0;margin-top:1px;}
+.tbox{background:rgba(233,196,106,.08);border:1px solid rgba(233,196,106,.2);
+  border-radius:10px;padding:10px 12px;font-size:12px;color:var(--yellow);
+  font-weight:600;line-height:1.5;margin-top:12px;}
+.tbox::before{content:'💡 ';}
+
+/* ── SHOPPING ── */
+.bb{margin:0 16px 12px;background:linear-gradient(135deg,rgba(42,157,143,.15),rgba(42,157,143,.05));
+  border:1px solid rgba(42,157,143,.25);border-radius:14px;padding:14px 16px;
+  display:flex;justify-content:space-between;align-items:center;}
+.bl{font-weight:700;font-size:13px;}
+.bls{font-size:11px;color:var(--muted);margin-top:2px;}
+.ba{font-family:'Bebas Neue',sans-serif;font-size:2.2rem;color:var(--green);letter-spacing:2px;line-height:1;}
+.snote{margin:0 16px 12px;font-size:12px;color:var(--muted);font-weight:600;
+  background:rgba(255,255,255,.03);border-radius:10px;padding:10px 12px;line-height:1.5;}
+.scat{margin:0 16px 10px;}
+.scath{display:flex;align-items:center;gap:8px;padding:10px 14px;
+  background:var(--card);border:1px solid var(--border);border-radius:12px 12px 0 0;
+  font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:1px;color:var(--orange);
+  cursor:pointer;user-select:none;-webkit-user-select:none;}
+.scath:active{background:var(--card2);}
+.sct{margin-left:auto;font-size:14px;color:var(--muted);transition:transform .2s;}
+.scat.open .sct{transform:rotate(180deg);}
+.scatb{display:none;background:var(--card);border:1px solid var(--border);border-top:none;
+  border-radius:0 0 12px 12px;overflow:hidden;}
+.scat.open .scatb{display:block;}
+.si{display:flex;align-items:center;gap:12px;padding:11px 14px;
+  border-bottom:1px solid var(--border);cursor:pointer;transition:background .1s;}
+.si:last-child{border-bottom:none;}
+.si:active{background:rgba(255,255,255,.03);}
+.scb{width:20px;height:20px;border-radius:6px;border:2px solid rgba(255,255,255,.2);
+  flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.scb.chk{background:var(--green);border-color:var(--green);}
+.scb.chk::after{content:'✓';color:#fff;font-size:12px;font-weight:900;}
+.sin{flex:1;font-size:13px;font-weight:600;transition:opacity .15s;}
+.si.done .sin{text-decoration:line-through;opacity:.4;}
+.sip{font-size:12px;color:var(--green);font-weight:700;}
+
+/* ── MEAL PREP ── */
+.prep-hero{margin:0 16px 14px;background:linear-gradient(135deg,rgba(230,57,70,.12),rgba(244,162,97,.08));
+  border:1px solid rgba(244,162,97,.2);border-radius:14px;padding:14px 16px;}
+.prep-hero-title{font-family:'Bebas Neue',sans-serif;font-size:1.3rem;letter-spacing:1px;color:var(--orange);margin-bottom:6px;}
+.prep-hero-text{font-size:12px;color:var(--muted);line-height:1.6;font-weight:600;}
+
+.prep-section{margin:0 16px 10px;background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+.prep-sh{padding:13px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none;-webkit-user-select:none;}
+.prep-sh:active{background:rgba(255,255,255,.03);}
+.prep-si{font-size:1.6rem;flex-shrink:0;}
+.prep-stxt{flex:1;}
+.prep-stitle{font-family:'Bebas Neue',sans-serif;font-size:1.05rem;letter-spacing:1px;color:var(--orange);}
+.prep-ssub{font-size:11px;color:var(--muted);font-weight:700;margin-top:1px;}
+.prep-sx{font-size:18px;color:var(--muted);transition:transform .2s;}
+.prep-section.open .prep-sx{transform:rotate(180deg);}
+.prep-sb{display:none;border-top:1px solid var(--border);padding:10px 14px 12px;}
+.prep-section.open .prep-sb{display:block;}
+.prep-task{display:flex;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);
+  font-size:13px;color:#c0c0dc;line-height:1.5;align-items:flex-start;}
+.prep-task:last-child{border-bottom:none;}
+.prep-task::before{content:'→';color:var(--green);flex-shrink:0;font-weight:700;}
+.prep-task strong{color:var(--text);}
+.prep-step-group{margin-bottom:8px;}
+.prep-step-label{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--orange);
+  font-weight:700;margin:10px 0 5px;padding:4px 8px;background:rgba(230,57,70,.1);border-radius:6px;display:inline-block;}
+.spice-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:6px;}
+.spice-pill{background:rgba(230,57,70,.1);border:1px solid rgba(230,57,70,.2);
+  border-radius:8px;padding:8px 10px;font-size:12px;font-weight:700;color:#ff8589;text-align:center;}
+.timeline-dot{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--border);}
+.timeline-dot:last-child{border-bottom:none;}
+.tdot{width:10px;height:10px;border-radius:50%;background:var(--orange);flex-shrink:0;margin-top:5px;}
+.tdt{flex:1;font-size:13px;color:#c0c0dc;line-height:1.5;}
+.tdt strong{color:var(--text);display:block;font-size:12px;margin-bottom:2px;}
+
+/* ── RECIPE OVERLAY ── */
+#rov{position:fixed;inset:0;background:var(--dark);z-index:200;
+  display:none;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+#rov.open{display:flex;}
+.rovh{position:sticky;top:0;background:rgba(19,19,32,.97);backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);padding:14px 16px;display:flex;align-items:center;
+  gap:12px;border-bottom:1px solid var(--border);z-index:10;}
+.bback{background:var(--card);border:1px solid var(--border);border-radius:10px;
+  padding:8px 14px;color:var(--text);font-family:'Nunito',sans-serif;font-weight:800;
+  font-size:13px;cursor:pointer;display:flex;align-items:center;gap:6px;flex-shrink:0;}
+.bback:active{background:var(--card2);}
+.rovt{font-family:'Bebas Neue',sans-serif;font-size:1.2rem;letter-spacing:1px;line-height:1.2;}
+.rovb{padding:16px;flex:1;}
+.rov-emoji{font-size:3rem;text-align:center;margin-bottom:10px;}
+.rov-name{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:2px;text-align:center;margin-bottom:8px;}
+.rov-badges{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-bottom:16px;}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="screens">
+
+    <!-- HOME -->
+    <div class="screen active" id="s-home">
+      <div class="hero">
+        <span class="hero-emoji">🌮</span>
+        <div class="hero-title">Quick &amp; Easy</div>
+        <div class="hero-sub">4-Week College Meal Plan</div>
+      </div>
+      <div class="stat-row">
+        <div class="stat-card"><div class="stat-icon">🍽️</div><div class="stat-val">21</div><div class="stat-lbl">Meals/Week</div></div>
+        <div class="stat-card"><div class="stat-icon">💰</div><div class="stat-val">~$60</div><div class="stat-lbl">Weekly Budget</div></div>
+        <div class="stat-card"><div class="stat-icon">📖</div><div class="stat-val">30+</div><div class="stat-lbl">Recipes</div></div>
+        <div class="stat-card"><div class="stat-icon">⏱️</div><div class="stat-val">&lt;30</div><div class="stat-lbl">Min to Cook</div></div>
+      </div>
+      <div class="qn-grid">
+        <button class="qn-btn" onclick="goTo('schedule')"><span class="qn-icon">📅</span>Schedule</button>
+        <button class="qn-btn" onclick="goTo('recipes')"><span class="qn-icon">📖</span>Recipes</button>
+        <button class="qn-btn" onclick="goTo('shopping')"><span class="qn-icon">🛒</span>Shopping</button>
+        <button class="qn-btn" onclick="goTo('prep')"><span class="qn-icon">⚡</span>Meal Prep</button>
+      </div>
+      <div class="tip-banner"><strong>💡 The Move</strong>90 min every Sunday = stress-free weekdays. Cook rice, prep beans, set overnight oats, chop veggies — future you says thanks.</div>
+    </div>
+
+    <!-- SCHEDULE -->
+    <div class="screen" id="s-schedule">
+      <div class="ph"><div class="ph-title">Schedule</div><div class="ph-sub">Tap any meal to see its recipe</div></div>
+      <div class="week-tabs" id="sched-tabs"></div>
+      <div id="sched-content"></div>
+    </div>
+
+    <!-- RECIPES -->
+    <div class="screen" id="s-recipes">
+      <div class="ph"><div class="ph-title">Recipes</div><div class="ph-sub">Tap a card to expand</div></div>
+      <div class="fp" id="filter-row"></div>
+      <div class="rlist" id="recipe-list"></div>
+    </div>
+
+    <!-- SHOPPING -->
+    <div class="screen" id="s-shopping">
+      <div class="ph"><div class="ph-title">Shopping</div><div class="ph-sub">Check off as you go</div></div>
+      <div class="week-tabs" id="shop-tabs"></div>
+      <div class="bb"><div><div class="bl">Estimated Total</div><div class="bls" id="shop-sub">Includes pantry startup</div></div><div class="ba" id="shop-amt">~$65</div></div>
+      <div class="snote" id="shop-note">💡 Store-brand rice, beans &amp; spices are 30–40% cheaper. Buy spices once — they last all 4 weeks!</div>
+      <div id="shop-content"></div>
+    </div>
+
+    <!-- MEAL PREP -->
+    <div class="screen" id="s-prep">
+      <div class="ph"><div class="ph-title">Meal Prep</div><div class="ph-sub">Per-week Sunday prep guide</div></div>
+      <div class="week-tabs" id="prep-tabs"></div>
+      <div id="prep-content"></div>
+    </div>
+
+  </div>
+
+  <nav id="bottom-nav">
+    <button class="nav-btn active" onclick="goTo('home')" id="nav-home"><span class="ni">🏠</span><span>Home</span></button>
+    <button class="nav-btn" onclick="goTo('schedule')" id="nav-schedule"><span class="ni">📅</span><span>Schedule</span></button>
+    <button class="nav-btn" onclick="goTo('recipes')" id="nav-recipes"><span class="ni">📖</span><span>Recipes</span></button>
+    <button class="nav-btn" onclick="goTo('shopping')" id="nav-shopping"><span class="ni">🛒</span><span>Shop</span></button>
+    <button class="nav-btn" onclick="goTo('prep')" id="nav-prep"><span class="ni">⚡</span><span>Prep</span></button>
+  </nav>
+</div>
+
+<!-- RECIPE OVERLAY -->
+<div id="rov">
+  <div class="rovh">
+    <button class="bback" onclick="closeOverlay()">← Back</button>
+    <div class="rovt" id="rov-title"></div>
+  </div>
+  <div class="rovb" id="rov-body"></div>
+</div>
+
+<script>
+// ════════════════════════════════════════
+//  RECIPES
+// ════════════════════════════════════════
+const RX = [
+  {id:'egg-burrito',name:'Egg & Bean Burrito',emoji:'🌯',cat:['mx','breakfast'],cost:'$1.50',time:'5 min',
+   ing:['2 eggs','flour tortilla','½ cup black beans','shredded cheese','hot sauce','salt & pepper'],
+   steps:['Crack eggs into a bowl, add salt & pepper, whisk with a fork.',
+     'Heat a small pan on medium. Add tiny bit of butter or oil.',
+     'Pour eggs in. Push slowly with a spatula until just set — about 2 min.',
+     'Warm beans in the same pan 30 seconds.',
+     'Lay tortilla flat. Add eggs, beans, cheese down the center.',
+     'Fold sides in, roll tight. Done!'],
+   tip:'Microwave the tortilla 20 sec first so it rolls without cracking.'},
+
+  {id:'rice-bowl',name:'Rice & Bean Bowl',emoji:'🥣',cat:['mx'],cost:'$1.00',time:'5 min',
+   ing:['1 cup cooked rice','½ cup black beans','frozen corn','shredded cheese','lime','hot sauce'],
+   steps:['Scoop prepped rice and beans into a bowl.',
+     'Microwave 1–2 min until hot.',
+     'Add a handful of frozen corn — the rice warms it up.',
+     'Top with cheese, squeeze of lime, hot sauce.',
+     'Add sour cream if you have it.'],
+   tip:'A fried egg on top turns this into a complete meal for almost no extra cost.'},
+
+  {id:'beef-tacos',name:'Ground Beef Tacos',emoji:'🌮',cat:['mx'],cost:'$2.50',time:'20 min',
+   ing:['½ lb ground beef','corn or flour tortillas','1 tsp cumin','1 tsp chili powder','½ tsp garlic powder','salt','shredded cheese','diced onion','cilantro','lime'],
+   steps:['Heat pan on medium-high. Add ground beef — no oil needed.',
+     'Break apart with spatula. Cook 5–7 min until no pink remains.',
+     'Tilt pan, spoon out excess fat.',
+     'Add cumin, chili powder, garlic powder, salt. Stir. Cook 1 more min.',
+     'Warm tortillas: dry pan 30 sec per side, or microwave wrapped in a damp paper towel.',
+     'Build: meat → cheese → onion → cilantro → lime.'],
+   tip:'Make double the beef — leftovers become next day tacos or nachos with zero effort.'},
+
+  {id:'aglio',name:'Spaghetti Aglio e Olio',emoji:'🍝',cat:['it'],cost:'$1.50',time:'15 min',
+   ing:['200g spaghetti','4 garlic cloves','¼ cup olive oil','red pepper flakes','salt','parmesan (optional)'],
+   steps:['Boil big pot of salted water. Cook pasta 8–10 min.',
+     'SAVE 1 cup pasta water before draining!',
+     'Thinly slice garlic. Heat olive oil in pan on LOW.',
+     'Add garlic + big pinch of red pepper flakes. Cook slowly until golden — 3–4 min. Don\'t burn.',
+     'Add drained pasta to pan. Splash in ¼ cup pasta water. Toss.',
+     'Top with parmesan. Serve immediately.'],
+   tip:'Pasta water starch turns olive oil into a silky sauce. Never skip saving it.'},
+
+  {id:'avo-toast',name:'Avocado Toast',emoji:'🥑',cat:['us','breakfast'],cost:'$1.50',time:'5 min',
+   ing:['2 slices bread','1 avocado','salt','red pepper flakes','lime juice','2 eggs (optional)'],
+   steps:['Toast the bread.',
+     'Cut avocado in half, remove pit, scoop flesh into a bowl.',
+     'Mash with a fork. Add salt, lime squeeze, red pepper flakes.',
+     'Spread generously on toast.',
+     'Optional: fry an egg in butter until white is set, place on top.'],
+   tip:'Buy avocados firm and ripen on the counter 2–3 days. Way cheaper than buying ripe ones.'},
+
+  {id:'overnightoats',name:'Overnight Oats',emoji:'🥣',cat:['us','breakfast'],cost:'$0.75',time:'3 min (night before)',
+   ing:['½ cup rolled oats','½ cup milk or water','1 tbsp peanut butter','1 tsp honey','pinch salt','banana or berries'],
+   steps:['Grab any container with a lid.',
+     'Add oats, milk, peanut butter, honey, salt.',
+     'Stir. Lid on. Refrigerate overnight (min 4 hours).',
+     'Morning: eat cold or microwave 90 seconds.',
+     'Top with fruit.'],
+   tip:'Make 3–4 jars on Sunday. Breakfast sorted for the week in 10 minutes.'},
+
+  {id:'quesadilla',name:'Cheese Quesadilla',emoji:'🫓',cat:['mx'],cost:'$1.25',time:'8 min',
+   ing:['2 flour tortillas','¾ cup shredded cheese','black beans (optional)','leftover chicken (optional)','salsa or sour cream'],
+   steps:['Heat pan on medium. No oil needed.',
+     'Place one tortilla flat in pan.',
+     'Sprinkle cheese over whole tortilla. Add extras.',
+     'Place second tortilla on top.',
+     'Cook 2–3 min until bottom is golden and cheese melts.',
+     'Carefully flip. Cook 2 more min.',
+     'Slide out, cut into triangles.'],
+   tip:'Use one large tortilla folded in half — easier to flip and no mess.'},
+
+  {id:'fajita-bowl',name:'Chicken Fajita Bowl',emoji:'🍗',cat:['mx'],cost:'$3.00',time:'25 min',
+   ing:['2 chicken thighs','1 bell pepper','½ onion','1 tsp cumin','1 tsp chili powder','½ tsp garlic powder','salt','oil','cooked rice','lime'],
+   steps:['Slice chicken into thin strips. Slice pepper and onion into strips.',
+     'Mix spices. Toss chicken in spice mix.',
+     'Heat oil in pan on HIGH until very hot.',
+     'Add chicken in single layer. Don\'t touch 2 min — let it sear.',
+     'Stir and cook until done, ~5 more min. Remove.',
+     'In same pan, cook peppers & onions until slightly charred, ~4–5 min.',
+     'Serve over rice with lime.'],
+   tip:'Thighs are juicier and cheaper than chicken breasts every time.'},
+
+  {id:'tomato-pasta',name:'Simple Tomato Pasta',emoji:'🍝',cat:['it'],cost:'$1.75',time:'20 min',
+   ing:['200g pasta','1 can diced tomatoes','3 garlic cloves','olive oil','salt','oregano','red pepper flakes','parmesan'],
+   steps:['Cook pasta in salted boiling water. Save 1 cup pasta water before draining.',
+     'Slice garlic. Heat olive oil in pan over medium.',
+     'Cook garlic 1–2 min until fragrant. Don\'t burn.',
+     'Pour in canned tomatoes. Add salt, oregano, pepper flakes.',
+     'Simmer 8–10 min until sauce thickens.',
+     'Add drained pasta. Toss. Splash pasta water if too thick.',
+     'Top with parmesan.'],
+   tip:'Stir in canned tuna or leftover chicken to make this a complete meal.'},
+
+  {id:'pancakes',name:'Simple Pancakes',emoji:'🥞',cat:['us','breakfast'],cost:'$1.00',time:'15 min',
+   ing:['1 cup flour','1 tbsp sugar','1 tsp baking powder','½ tsp salt','1 cup milk','1 egg','2 tbsp melted butter','maple syrup'],
+   steps:['Mix flour, sugar, baking powder, salt in a bowl.',
+     'Add milk, egg, melted butter. Stir JUST until combined — lumpy = fluffy!',
+     'Heat pan on medium. Add tiny bit of butter.',
+     'Pour ~¼ cup batter per pancake. Cook until bubbles form and edges dry, ~2 min.',
+     'Flip. Cook 1–2 more min until golden.',
+     'Stack and drizzle with syrup.'],
+   tip:'Make a double batch — leftover pancakes reheat in 45 seconds in the microwave.'},
+
+  {id:'nachos',name:'Loaded Nachos',emoji:'🧀',cat:['mx'],cost:'$2.50',time:'10 min',
+   ing:['tortilla chips','shredded cheese','black beans','canned jalapeños','sour cream','salsa or hot sauce','leftover taco meat (optional)'],
+   steps:['Preheat oven to 400°F.',
+     'Spread chips in single layer on baking sheet.',
+     'Scatter cheese generously. Add beans, jalapeños, meat.',
+     'Bake 5–7 min until cheese is fully melted. Watch closely!',
+     'Top with sour cream and hot sauce.',
+     'Eat immediately.'],
+   tip:'Microwave method: pile on a plate, add toppings, 60–90 sec. Not as crispy but takes 2 min.'},
+
+  {id:'birria',name:'Easy Birria Tacos',emoji:'🌮',cat:['mx'],cost:'$3.50',time:'30 min',
+   ing:['½ lb beef chuck or ground beef','2 tbsp chili powder','1 can diced tomatoes','2 garlic cloves','1 tsp cumin','1 tsp oregano','salt','corn tortillas','cheese','onion + cilantro'],
+   steps:['Mix chili powder, canned tomatoes, minced garlic, cumin, oregano.',
+     'Cook beef in a pot over medium-high until browned. Drain fat.',
+     'Add sauce to beef. Simmer 15 min until thick.',
+     'Dip corn tortillas in the sauce, cook in dry pan until crispy.',
+     'Fill with beef and cheese. Fold and eat.',
+     'Serve extra sauce on the side for dipping.'],
+   tip:'Thin the leftover sauce with water for the classic dipping consommé.'},
+
+  {id:'chicken-soup',name:'Quick Chicken Soup',emoji:'🍲',cat:['us'],cost:'$2.50',time:'30 min',
+   ing:['2 chicken thighs','4 cups water or broth','2 carrots','½ onion','2 garlic cloves','salt, pepper','1 tsp cumin','rice or noodles'],
+   steps:['Put chicken, broth, and roughly chopped vegetables in a pot.',
+     'Bring to a boil over high heat. Reduce to medium-low.',
+     'Simmer 20 min until chicken is cooked through.',
+     'Remove chicken, shred with two forks.',
+     'Return shredded chicken to pot. Season.',
+     'Add rice or noodles, cook until tender.',
+     'Squeeze of lime finishes it off.'],
+   tip:'Freeze half in a ziplock bag — instant future meal on a rough day.'},
+
+  {id:'scrambled-eggs',name:'Perfect Scrambled Eggs',emoji:'🍳',cat:['us','breakfast'],cost:'$0.75',time:'5 min',
+   ing:['3 eggs','1 tbsp butter','salt, pepper','cheese (optional)','hot sauce (optional)'],
+   steps:['Crack eggs into a bowl. Add salt & pepper. Whisk well.',
+     'Put butter in a COLD pan. Turn heat to medium-LOW.',
+     'Pour eggs in. Gently push from edges toward center with spatula.',
+     'Keep moving eggs slowly and constantly.',
+     'Remove from heat when just barely done — still slightly glossy.',
+     'Top with cheese and hot sauce.'],
+   tip:'Low and slow is the only rule. High heat = rubbery eggs.'},
+
+  {id:'picadillo',name:'Mexican Picadillo',emoji:'🥘',cat:['mx'],cost:'$2.75',time:'25 min',
+   ing:['½ lb ground beef','1 can diced tomatoes','½ onion','2 garlic cloves','1 potato (diced small)','1 carrot (diced small)','1 tsp cumin','1 tsp chili powder','salt','oil'],
+   steps:['Dice onion, garlic, potato, carrot into small ½-inch pieces.',
+     'Heat oil in pan over medium-high. Cook onion 3 min.',
+     'Add garlic, cook 30 seconds.',
+     'Add ground beef. Break apart, cook until browned. Drain fat.',
+     'Add potato and carrot. Stir.',
+     'Pour in tomatoes. Add cumin, chili powder, salt.',
+     'Simmer 12–15 min until potatoes are tender.',
+     'Serve over rice or in tortillas.'],
+   tip:'Potato and carrot stretch the beef much further — this is the ultimate budget dish.'},
+
+  {id:'cacio-pepe',name:'Cacio e Pepe',emoji:'🍝',cat:['it'],cost:'$1.50',time:'15 min',
+   ing:['200g spaghetti','½ cup parmesan or pecorino (grated)','2 tsp coarsely ground black pepper','salt','pasta water'],
+   steps:['Cook pasta in well-salted boiling water. Save AT LEAST 1 cup pasta water before draining.',
+     'Toast black pepper in dry pan over medium 30 sec until fragrant.',
+     'Add ½ cup pasta water to pan with pepper. Simmer 1 min.',
+     'Add hot drained pasta. Toss.',
+     'Remove from heat. Add cheese while tossing constantly.',
+     'Add pasta water splashes until creamy and glossy.',
+     'Serve immediately with extra pepper.'],
+   tip:'3 ingredients, 15 minutes, tastes incredible. The move when the fridge is empty.'},
+
+  {id:'enchiladas',name:'Simple Enchiladas',emoji:'🫔',cat:['mx'],cost:'$3.00',time:'25 min',
+   ing:['6 corn tortillas','1 cup shredded chicken or beans','1 cup shredded cheese','1 can enchilada sauce','sour cream','green onion'],
+   steps:['Preheat oven to 375°F.',
+     'Warm corn tortillas one at a time in dry pan so they roll without cracking.',
+     'Pour thin layer of enchilada sauce in a baking dish.',
+     'Fill each tortilla with chicken/beans + pinch of cheese. Roll tight, seam-down.',
+     'Pour remaining sauce over top. Sprinkle cheese.',
+     'Cover with foil, bake 15 min. Remove foil, bake 5 more min until bubbly.',
+     'Top with sour cream and green onion.'],
+   tip:'Canned enchilada sauce (~$1.50) does all the work. Keep 2–3 cans stocked.'},
+
+  {id:'mac-cheese',name:'Mac & Cheese Upgrade',emoji:'🧀',cat:['us'],cost:'$2.00',time:'15 min',
+   ing:['1 box mac & cheese','butter + milk (as directed)','½ cup extra shredded cheddar','hot sauce','garlic powder','canned tuna or frozen peas (optional)'],
+   steps:['Make box mac & cheese exactly as directed.',
+     'While still hot, stir in the extra shredded cheddar.',
+     'Add garlic powder and hot sauce to taste.',
+     'Stir in drained tuna, sliced cooked hot dogs, or microwaved peas.',
+     'Serve hot.'],
+   tip:'One extra handful of real cheese takes box mac from a 5 to an 8. Always do it.'},
+
+  {id:'chorizo-rice',name:'Chorizo Egg Fried Rice',emoji:'🍳',cat:['mx'],cost:'$2.75',time:'20 min',
+   ing:['2 cups cold leftover rice','2–3 oz Mexican chorizo','3 eggs','½ onion','2 garlic cloves','frozen corn or peas','1 tbsp soy sauce','oil','salt, pepper'],
+   steps:['Cook chorizo in pan over medium-high, breaking it up. Cook ~4 min.',
+     'Add diced onion and garlic. Cook 2 min.',
+     'Push to the side. Add cold rice — spread and press. Let sit 2 min to crisp.',
+     'Stir everything together. Push to side again.',
+     'Crack eggs into empty side. Scramble quickly.',
+     'Mix eggs into rice. Add frozen corn or peas.',
+     'Drizzle soy sauce. Toss and cook 1 more min.'],
+   tip:'COLD day-old rice is essential — fresh rice gets mushy. Perfect use for Sunday prep rice.'},
+
+  {id:'fideo',name:'Sopa de Fideo',emoji:'🍜',cat:['mx'],cost:'$1.50',time:'20 min',
+   ing:['1 pack (7oz) fideo pasta','1 can (8oz) tomato sauce','½ onion','2 garlic cloves','2 cups chicken broth or water','1 tsp cumin','oil','salt'],
+   steps:['Heat 2 tbsp oil in pot over medium-high.',
+     'Add DRY fideo. Toast, stirring constantly, until golden — 3–4 min. Watch it!',
+     'Add diced onion, cook 2 min. Add garlic, cook 30 sec.',
+     'Pour in tomato sauce — it will sizzle! Stir quickly.',
+     'Add broth/water, cumin, salt.',
+     'Bring to boil, reduce heat, COVER, simmer 10 min.',
+     'Serve with a lime squeeze.'],
+   tip:'Fideo pasta is ~$1 a bag in the Mexican aisle. Pure comfort food.'},
+
+  {id:'chicken-rice',name:'One-Pan Chicken & Rice',emoji:'🍗',cat:['us'],cost:'$2.75',time:'30 min',
+   ing:['2 chicken thighs','1 cup rice','2 cups chicken broth','½ onion','2 garlic cloves','1 tsp garlic powder','1 tsp paprika','salt, pepper','oil'],
+   steps:['Season chicken with garlic powder, paprika, salt, pepper.',
+     'Heat oil in pan over medium-high.',
+     'Cook chicken skin-side down 4–5 min until golden. Flip, cook 4 more min. Remove.',
+     'Cook diced onion 2 min in same pan. Add garlic 30 sec.',
+     'Add rice, stir to coat, toast 1 min.',
+     'Pour in broth, scrape up browned bits. Place chicken on top.',
+     'Bring to boil, cover tightly, reduce to LOW. Cook 18 min. Rest 5 min.'],
+   tip:'Everything in one pan. Less dishes = less stress. This formula works for almost anything.'},
+
+  {id:'tostadas',name:'Tostadas',emoji:'🫓',cat:['mx'],cost:'$1.75',time:'10 min',
+   ing:['4 tostada shells','1 cup beans (whole or refried)','shredded lettuce','diced tomato','shredded cheese','sour cream','hot sauce','lime'],
+   steps:['Lay tostada shells on a plate.',
+     'Warm beans in pan or microwave until spreadable.',
+     'Spread thick layer of beans on each tostada.',
+     'Add cheese, shredded lettuce, diced tomato.',
+     'Dollop sour cream. Hit with hot sauce.',
+     'Squeeze lime over everything. Eat IMMEDIATELY.'],
+   tip:'Tostada shells ~$2 a bag, last forever in the pantry. Great emergency meal.'},
+
+  {id:'bean-burrito',name:'Bean & Cheese Burrito',emoji:'🌯',cat:['mx'],cost:'$1.00',time:'5 min',
+   ing:['1 large flour tortilla','½ cup refried or black beans','¼ cup shredded cheese','sour cream','hot sauce'],
+   steps:['Warm tortilla in pan or microwave 20 sec.',
+     'Warm beans in pan or microwave.',
+     'Spread beans down center of tortilla.',
+     'Add cheese on top so it melts.',
+     'Add sour cream and hot sauce.',
+     'Fold in sides, roll tightly.',
+     'Optional: press seam-down in dry pan 1 min to seal.'],
+   tip:'The cheapest hot meal you can make. Always keep these ingredients stocked.'},
+
+  {id:'cheeseburger',name:'Skillet Cheeseburger',emoji:'🍔',cat:['us'],cost:'$2.50',time:'20 min',
+   ing:['½ lb ground beef','1 cup small pasta','1 cup beef or chicken broth','½ cup milk','1 cup shredded cheddar','1 tsp garlic powder','1 tsp onion powder','salt, pepper'],
+   steps:['Brown ground beef in pan over medium-high. Break apart, drain fat.',
+     'Add garlic powder, onion powder, salt, pepper.',
+     'Add uncooked pasta, broth, and milk. Stir.',
+     'Bring to boil, reduce to medium-low. Cover.',
+     'Cook 10–12 min, stirring occasionally, until pasta is tender.',
+     'Remove from heat. Stir in cheddar until creamy.',
+     'Serve straight from the pan.'],
+   tip:'Homemade Hamburger Helper — better than the box, one pan, 20 min.'},
+
+  {id:'arroz-pollo',name:'Arroz con Pollo',emoji:'🍲',cat:['mx'],cost:'$3.00',time:'30 min',
+   ing:['2 chicken thighs','1 cup rice','1 can diced tomatoes','2 cups chicken broth','½ onion','3 garlic cloves','1 tsp cumin','1 tsp chili powder','1 tsp oregano','salt','oil'],
+   steps:['Season chicken with cumin, chili powder, salt.',
+     'Heat oil in a large pan. Sear chicken 4–5 min per side until golden. Remove.',
+     'Cook diced onion in same pan 3 min. Add garlic 30 sec.',
+     'Add rice, toast 1 min stirring constantly.',
+     'Pour in tomatoes and broth. Add oregano. Stir.',
+     'Nestle chicken pieces into the rice. Bring to boil.',
+     'Cover tightly, reduce to LOW. Cook 20 min. Rest 5 min before serving.'],
+   tip:'One-pot wonder — this is Mexican home cooking at its best and most affordable.'},
+
+  {id:'penne-vodka',name:'Penne alla Vodka (no vodka!)',emoji:'🍝',cat:['it'],cost:'$2.00',time:'25 min',
+   ing:['200g penne','1 can tomato sauce','½ cup heavy cream or milk','3 garlic cloves','1 tbsp olive oil','red pepper flakes','salt','parmesan'],
+   steps:['Cook penne in salted boiling water. Save 1 cup pasta water before draining.',
+     'Heat olive oil in pan. Cook garlic 1–2 min until fragrant.',
+     'Add tomato sauce and red pepper flakes. Simmer 5 min.',
+     'Add cream or milk. Stir and simmer 3 more min until sauce turns pink.',
+     'Add drained pasta. Toss. Splash pasta water if too thick.',
+     'Top with parmesan.'],
+   tip:'Milk works fine instead of cream — still delicious and way cheaper.'},
+
+  {id:'huevos-rancheros',name:'Huevos Rancheros',emoji:'🍳',cat:['mx','breakfast'],cost:'$2.00',time:'15 min',
+   ing:['2 eggs','2 corn tortillas','½ cup black beans','¼ cup salsa or tomato sauce','shredded cheese','oil','salt','avocado or sour cream'],
+   steps:['Heat oil in pan over medium. Fry tortillas 1 min per side until lightly crispy. Set aside.',
+     'In same pan, add beans and salsa/tomato sauce. Simmer 2 min.',
+     'Crack eggs into the bean-salsa sauce. Cover pan with a lid.',
+     'Cook 3–4 min until whites are set but yolks still runny (or cook longer if preferred).',
+     'Place fried tortillas on plate. Spoon eggs and sauce over them.',
+     'Top with cheese and avocado or sour cream.'],
+   tip:'This looks impressive but takes barely 15 min. Great weekend breakfast to feel like a real cook.'},
+
+  {id:'lentil-soup',name:'Quick Lentil Soup',emoji:'🍲',cat:['us'],cost:'$1.50',time:'25 min',
+   ing:['1 cup dry red lentils','1 can diced tomatoes','½ onion','3 garlic cloves','4 cups water or broth','1 tsp cumin','1 tsp turmeric','salt, pepper','olive oil','lime'],
+   steps:['Rinse lentils under cold water.',
+     'Heat olive oil in pot over medium. Cook onion 3 min. Add garlic, cook 30 sec.',
+     'Add cumin and turmeric. Stir 30 sec.',
+     'Add lentils, tomatoes, and broth. Stir.',
+     'Bring to boil, reduce to medium-low. Simmer 15–18 min until lentils are soft.',
+     'Season with salt and pepper. Squeeze of lime.',
+     'Serve as-is or with bread.'],
+   tip:'Red lentils don\'t need soaking and cook in under 20 min. Incredibly cheap and filling.'},
+
+  {id:'torta',name:'Mexican Torta',emoji:'🥪',cat:['mx'],cost:'$2.50',time:'10 min',
+   ing:['1 bolillo or hoagie roll','leftover chicken, beans, or picadillo','refried beans','avocado','shredded cheese','jalapeños','sour cream','lettuce, tomato'],
+   steps:['Slice the roll in half. Toast it in a dry pan cut-side down until golden.',
+     'Spread refried beans on one side, sour cream on the other.',
+     'Layer cheese, then heat the filling (chicken/beans/picadillo) briefly.',
+     'Add avocado, jalapeños, lettuce, tomato.',
+     'Press together and eat.'],
+   tip:'This is how you use up leftover proteins. Any filling works — it\'s basically a Mexican sandwich.'},
+
+  {id:'migas',name:'Migas (Tex-Mex Eggs)',emoji:'🍳',cat:['mx','breakfast'],cost:'$1.75',time:'10 min',
+   ing:['3 eggs','handful tortilla chips','¼ cup diced onion','1 jalapeño (or canned)','shredded cheese','salsa','oil','salt'],
+   steps:['Dice onion and jalapeño. Heat oil in pan over medium.',
+     'Cook onion and jalapeño 2–3 min until soft.',
+     'Crush a handful of tortilla chips directly into the pan. Stir.',
+     'Whisk eggs with salt and pour over everything.',
+     'Scramble gently — push from edges toward center.',
+     'When just set, top with cheese. Let it melt.',
+     'Serve with salsa.'],
+   tip:'This is how to use up stale or leftover chips. Salty, crispy eggs — better than they sound.'},
+];
+
+// ════════════════════════════════════════
+//  WEEKLY SCHEDULES
+// ════════════════════════════════════════
+const TI = {breakfast:'🌅',lunch:'☀️',dinner:'🌙'};
+const CB = {mx:'bmx',us:'bus',it:'bit'};
+const CL = {mx:'Mexican',us:'American',it:'Italian'};
+
+const WEEKS = [
+  // WEEK 1
+  [
+    {day:'Monday',meals:[
+      {id:'egg-burrito',type:'breakfast',time:'5 min'},
+      {id:'rice-bowl',type:'lunch',time:'5 min (prep)'},
+      {id:'beef-tacos',type:'dinner',time:'20 min'}]},
+    {day:'Tuesday',meals:[
+      {id:'avo-toast',type:'breakfast',time:'5 min'},
+      {id:'beef-tacos',type:'lunch',time:'Leftovers'},
+      {id:'aglio',type:'dinner',time:'15 min'}]},
+    {day:'Wednesday',meals:[
+      {id:'overnightoats',type:'breakfast',time:'Ready from fridge'},
+      {id:'quesadilla',type:'lunch',time:'8 min'},
+      {id:'fajita-bowl',type:'dinner',time:'25 min'}]},
+    {day:'Thursday',meals:[
+      {id:'egg-burrito',type:'breakfast',time:'5 min'},
+      {id:'fajita-bowl',type:'lunch',time:'Leftovers'},
+      {id:'tomato-pasta',type:'dinner',time:'20 min'}]},
+    {day:'Friday',meals:[
+      {id:'avo-toast',type:'breakfast',time:'5 min'},
+      {id:'rice-bowl',type:'lunch',time:'5 min (prep)'},
+      {id:'cheeseburger',type:'dinner',time:'20 min'}]},
+    {day:'Saturday',meals:[
+      {id:'pancakes',type:'breakfast',time:'15 min'},
+      {id:'nachos',type:'lunch',time:'10 min'},
+      {id:'birria',type:'dinner',time:'30 min'}]},
+    {day:'Sunday',meals:[
+      {id:'overnightoats',type:'breakfast',time:'Ready from fridge'},
+      {id:'quesadilla',type:'lunch',time:'8 min'},
+      {id:'chicken-soup',type:'dinner',time:'30 min'}]},
+  ],
+  // WEEK 2
+  [
+    {day:'Monday',meals:[
+      {id:'scrambled-eggs',type:'breakfast',time:'5 min'},
+      {id:'bean-burrito',type:'lunch',time:'5 min'},
+      {id:'picadillo',type:'dinner',time:'25 min'}]},
+    {day:'Tuesday',meals:[
+      {id:'avo-toast',type:'breakfast',time:'5 min'},
+      {id:'picadillo',type:'lunch',time:'Leftovers'},
+      {id:'cacio-pepe',type:'dinner',time:'15 min'}]},
+    {day:'Wednesday',meals:[
+      {id:'overnightoats',type:'breakfast',time:'Ready from fridge'},
+      {id:'tostadas',type:'lunch',time:'10 min'},
+      {id:'chicken-rice',type:'dinner',time:'30 min'}]},
+    {day:'Thursday',meals:[
+      {id:'egg-burrito',type:'breakfast',time:'5 min'},
+      {id:'chicken-rice',type:'lunch',time:'Leftovers'},
+      {id:'enchiladas',type:'dinner',time:'25 min'}]},
+    {day:'Friday',meals:[
+      {id:'scrambled-eggs',type:'breakfast',time:'5 min'},
+      {id:'quesadilla',type:'lunch',time:'8 min'},
+      {id:'mac-cheese',type:'dinner',time:'15 min'}]},
+    {day:'Saturday',meals:[
+      {id:'pancakes',type:'breakfast',time:'15 min'},
+      {id:'nachos',type:'lunch',time:'10 min'},
+      {id:'chorizo-rice',type:'dinner',time:'20 min'}]},
+    {day:'Sunday',meals:[
+      {id:'overnightoats',type:'breakfast',time:'Ready from fridge'},
+      {id:'bean-burrito',type:'lunch',time:'5 min'},
+      {id:'fideo',type:'dinner',time:'20 min'}]},
+  ],
+  // WEEK 3
+  [
+    {day:'Monday',meals:[
+      {id:'migas',type:'breakfast',time:'10 min'},
+      {id:'rice-bowl',type:'lunch',time:'5 min (prep)'},
+      {id:'arroz-pollo',type:'dinner',time:'30 min'}]},
+    {day:'Tuesday',meals:[
+      {id:'overnightoats',type:'breakfast',time:'Ready from fridge'},
+      {id:'arroz-pollo',type:'lunch',time:'Leftovers'},
+      {id:'aglio',type:'dinner',time:'15 min'}]},
+    {day:'Wednesday',meals:[
+      {id:'huevos-rancheros',type:'breakfast',time:'15 min'},
+      {id:'torta',type:'lunch',time:'10 min'},
+      {id:'chicken-soup',type:'dinner',time:'30 min'}]},
+    {day:'Thursday',meals:[
+      {id:'overnightoats',type:'breakfast',time:'Ready from fridge'},
+      {id:'rice-bowl',type:'lunch',time:'5 min (prep)'},
+      {id:'penne-vodka',type:'dinner',time:'25 min'}]},
+    {day:'Friday',meals:[
+      {id:'scrambled-eggs',type:'breakfast',time:'5 min'},
+      {id:'quesadilla',type:'lunch',time:'8 min'},
+      {id:'beef-tacos',type:'dinner',time:'20 min'}]},
+    {day:'Saturday',meals:[
+      {id:'pancakes',type:'breakfast',time:'15 min'},
+      {id:'nachos',type:'lunch',time:'10 min'},
+      {id:'fajita-bowl',type:'dinner',time:'25 min'}]},
+    {day:'Sunday',meals:[
+      {id:'migas',type:'breakfast',time:'10 min'},
+      {id:'torta',type:'lunch',time:'10 min'},
+      {id:'lentil-soup',type:'dinner',time:'25 min'}]},
+  ],
+  // WEEK 4
+  [
+    {day:'Monday',meals:[
+      {id:'egg-burrito',type:'breakfast',time:'5 min'},
+      {id:'bean-burrito',type:'lunch',time:'5 min'},
+      {id:'picadillo',type:'dinner',time:'25 min'}]},
+    {day:'Tuesday',meals:[
+      {id:'avo-toast',type:'breakfast',time:'5 min'},
+      {id:'picadillo',type:'lunch',time:'Leftovers'},
+      {id:'cacio-pepe',type:'dinner',time:'15 min'}]},
+    {day:'Wednesday',meals:[
+      {id:'huevos-rancheros',type:'breakfast',time:'15 min'},
+      {id:'tostadas',type:'lunch',time:'10 min'},
+      {id:'arroz-pollo',type:'dinner',time:'30 min'}]},
+    {day:'Thursday',meals:[
+      {id:'overnightoats',type:'breakfast',time:'Ready from fridge'},
+      {id:'arroz-pollo',type:'lunch',time:'Leftovers'},
+      {id:'enchiladas',type:'dinner',time:'25 min'}]},
+    {day:'Friday',meals:[
+      {id:'scrambled-eggs',type:'breakfast',time:'5 min'},
+      {id:'quesadilla',type:'lunch',time:'8 min'},
+      {id:'chorizo-rice',type:'dinner',time:'20 min'}]},
+    {day:'Saturday',meals:[
+      {id:'pancakes',type:'breakfast',time:'15 min'},
+      {id:'torta',type:'lunch',time:'10 min'},
+      {id:'birria',type:'dinner',time:'30 min'}]},
+    {day:'Sunday',meals:[
+      {id:'migas',type:'breakfast',time:'10 min'},
+      {id:'rice-bowl',type:'lunch',time:'5 min (prep)'},
+      {id:'fideo',type:'dinner',time:'20 min'}]},
+  ],
+];
+
+// ════════════════════════════════════════
+//  SHOPPING DATA
+// ════════════════════════════════════════
+const SHOP = [
+  { // Week 1
+    total:'~$65', sub:'Includes pantry startup', note:'💡 Spices and pantry staples last all 4 weeks. Buy store-brand everything.',
+    cats:[
+      {cat:'🥚 Protein',items:[
+        {n:'18-count eggs',p:'$4.50'},{n:'1 lb ground beef',p:'$5.50'},
+        {n:'4 chicken thighs',p:'$4.00'},{n:'Mexican chorizo (small pack)',p:'$2.50'}]},
+      {cat:'🫘 Pantry — Buy Once',items:[
+        {n:'White rice (5 lb bag)',p:'$4.00'},{n:'Black beans (4 cans)',p:'$4.00'},
+        {n:'Refried beans (2 cans)',p:'$2.50'},{n:'Spaghetti (1 lb)',p:'$1.50'},
+        {n:'Elbow pasta (1 lb)',p:'$1.25'},{n:'Fideo pasta (2 packs)',p:'$2.00'},
+        {n:'Diced tomatoes (4 cans)',p:'$4.00'},{n:'Tomato sauce (2 cans)',p:'$2.00'},
+        {n:'Enchilada sauce (1 can)',p:'$1.75'},{n:'Chicken broth (32 oz)',p:'$2.50'},
+        {n:'Rolled oats (large canister)',p:'$4.00'}]},
+      {cat:'🧀 Dairy',items:[
+        {n:'Shredded cheese (2 lb)',p:'$7.00'},{n:'Milk (½ gallon)',p:'$2.50'},
+        {n:'Butter (1 stick)',p:'$1.50'},{n:'Sour cream',p:'$2.00'}]},
+      {cat:'🌮 Mexican Aisle',items:[
+        {n:'Flour tortillas (2 packs)',p:'$6.00'},{n:'Corn tortillas (1 pack)',p:'$2.50'},
+        {n:'Tortilla chips (bag)',p:'$3.00'},{n:'Hot sauce (Tapatio/Cholula)',p:'$2.50'},
+        {n:'Canned jalapeños (jar)',p:'$2.00'},{n:'Salsa (jar)',p:'$2.50'}]},
+      {cat:'🥦 Produce',items:[
+        {n:'Avocados (3)',p:'$3.00'},{n:'Onions (3 lb bag)',p:'$2.50'},
+        {n:'Garlic (2 heads)',p:'$1.50'},{n:'Bell peppers (2)',p:'$2.00'},
+        {n:'Limes (bag)',p:'$2.50'},{n:'Carrots (bag)',p:'$1.50'},
+        {n:'Bananas (bunch)',p:'$1.50'}]},
+      {cat:'🌶️ Spices — One-Time Buy',items:[
+        {n:'Cumin',p:'$2.50'},{n:'Chili powder',p:'$2.00'},
+        {n:'Garlic powder',p:'$2.00'},{n:'Onion powder',p:'$2.00'},
+        {n:'Paprika',p:'$2.00'},{n:'Oregano',p:'$2.00'},
+        {n:'Red pepper flakes',p:'$2.00'},{n:'Turmeric',p:'$2.00'},
+        {n:'Black pepper',p:'$2.00'}]},
+      {cat:'🍳 Misc',items:[
+        {n:'Olive oil (small bottle)',p:'$4.00'},{n:'Soy sauce (small)',p:'$2.00'},
+        {n:'Peanut butter',p:'$3.50'},{n:'Honey',p:'$3.50'},
+        {n:'All-purpose flour (small bag)',p:'$2.00'},{n:'Baking powder',p:'$2.00'},
+        {n:'Sugar',p:'$2.00'},{n:'Maple syrup',p:'$3.00'},
+        {n:'Frozen corn (bag)',p:'$1.50'},{n:'Box mac & cheese (2)',p:'$2.00'}]},
+    ]},
+  { // Week 2
+    total:'~$45', sub:'Pantry stocked from Week 1', note:'💡 Check your pantry before shopping — you likely still have rice, beans, spices, and oil.',
+    cats:[
+      {cat:'🥚 Protein',items:[
+        {n:'Eggs (dozen)',p:'$3.50'},{n:'½ lb ground beef',p:'$3.00'},
+        {n:'4 chicken thighs',p:'$4.00'},{n:'Mexican chorizo',p:'$2.50'},
+        {n:'Canned tuna (2)',p:'$2.50'}]},
+      {cat:'🫘 Pantry Replenish',items:[
+        {n:'Black beans (2 cans)',p:'$2.00'},{n:'Refried beans (1 can)',p:'$1.25'},
+        {n:'Pasta (1 lb)',p:'$1.50'},{n:'Diced tomatoes (2 cans)',p:'$2.00'},
+        {n:'Parmesan (small wedge)',p:'$3.50'},{n:'Enchilada sauce',p:'$1.75'}]},
+      {cat:'🧀 Dairy',items:[
+        {n:'Shredded cheese (1 lb)',p:'$4.00'},{n:'Sour cream',p:'$2.00'},{n:'Milk',p:'$2.50'}]},
+      {cat:'🌮 Mexican',items:[
+        {n:'Flour tortillas',p:'$3.00'},{n:'Corn tortillas',p:'$2.50'},
+        {n:'Tostada shells',p:'$2.50'},{n:'Tortilla chips',p:'$3.00'}]},
+      {cat:'🥦 Produce',items:[
+        {n:'Avocados (2)',p:'$2.00'},{n:'Bell peppers (2)',p:'$2.00'},
+        {n:'Limes',p:'$1.50'},{n:'Potatoes (2)',p:'$1.50'},
+        {n:'Frozen corn (bag)',p:'$1.50'},{n:'Frozen peas (bag)',p:'$1.50'},
+        {n:'Bananas',p:'$1.50'}]},
+    ]},
+  { // Week 3
+    total:'~$50', sub:'Mix of fresh + pantry', note:'💡 Week 3 introduces lentils (~$2/bag) — cheap, nutritious, and no-soak needed.',
+    cats:[
+      {cat:'🥚 Protein',items:[
+        {n:'Eggs (dozen)',p:'$3.50'},{n:'4 chicken thighs',p:'$4.00'},
+        {n:'½ lb ground beef',p:'$3.00'},{n:'Red lentils (bag)',p:'$2.00'}]},
+      {cat:'🫘 Pantry Replenish',items:[
+        {n:'Black beans (2 cans)',p:'$2.00'},{n:'Diced tomatoes (3 cans)',p:'$3.00'},
+        {n:'Tomato sauce (2 cans)',p:'$2.00'},{n:'Pasta (1 lb)',p:'$1.50'},
+        {n:'Heavy cream or extra milk',p:'$2.00'},{n:'Penne pasta (1 lb)',p:'$1.50'},
+        {n:'Chicken broth (32 oz)',p:'$2.50'}]},
+      {cat:'🧀 Dairy',items:[
+        {n:'Shredded cheese (1 lb)',p:'$4.00'},{n:'Sour cream',p:'$2.00'},{n:'Milk',p:'$2.50'}]},
+      {cat:'🌮 Mexican',items:[
+        {n:'Flour tortillas',p:'$3.00'},{n:'Corn tortillas',p:'$2.50'},
+        {n:'Tortilla chips (bag)',p:'$3.00'},{n:'Bolillo or hoagie rolls (4)',p:'$3.00'}]},
+      {cat:'🥦 Produce',items:[
+        {n:'Avocados (2)',p:'$2.00'},{n:'Bell peppers (2)',p:'$2.00'},
+        {n:'Onions',p:'$1.50'},{n:'Limes',p:'$1.50'},
+        {n:'Jalapeños (2)',p:'$1.00'},{n:'Tomatoes (2)',p:'$1.50'},
+        {n:'Bananas',p:'$1.50'}]},
+    ]},
+  { // Week 4
+    total:'~$48', sub:'Final week — use up pantry too', note:'💡 Check your pantry — you probably have most spices, rice, and canned goods left. Mostly buying fresh items this week.',
+    cats:[
+      {cat:'🥚 Protein',items:[
+        {n:'Eggs (dozen)',p:'$3.50'},{n:'4 chicken thighs',p:'$4.00'},
+        {n:'½ lb ground beef',p:'$3.00'},{n:'Mexican chorizo',p:'$2.50'}]},
+      {cat:'🫘 Pantry Replenish',items:[
+        {n:'Black beans (2 cans)',p:'$2.00'},{n:'Refried beans (1 can)',p:'$1.25'},
+        {n:'Diced tomatoes (3 cans)',p:'$3.00'},{n:'Fideo pasta (2 packs)',p:'$2.00'},
+        {n:'Pasta (1 lb)',p:'$1.50'},{n:'Enchilada sauce',p:'$1.75'},
+        {n:'Parmesan',p:'$3.50'}]},
+      {cat:'🧀 Dairy',items:[
+        {n:'Shredded cheese (1 lb)',p:'$4.00'},{n:'Sour cream',p:'$2.00'},{n:'Milk',p:'$2.50'}]},
+      {cat:'🌮 Mexican',items:[
+        {n:'Flour tortillas',p:'$3.00'},{n:'Corn tortillas',p:'$2.50'},
+        {n:'Tostada shells',p:'$2.50'},{n:'Tortilla chips',p:'$3.00'},
+        {n:'Bolillo rolls (4)',p:'$3.00'}]},
+      {cat:'🥦 Produce',items:[
+        {n:'Avocados (3)',p:'$3.00'},{n:'Bell peppers (2)',p:'$2.00'},
+        {n:'Onions',p:'$1.50'},{n:'Limes',p:'$1.50'},
+        {n:'Jalapeños (2)',p:'$1.00'},{n:'Tomatoes (2)',p:'$1.50'},
+        {n:'Bananas',p:'$1.50'}]},
+    ]},
+];
+
+// ════════════════════════════════════════
+//  MEAL PREP DATA (per week)
+// ════════════════════════════════════════
+const PREP = [
+  { // Week 1
+    overview:'This week is your foundation week. You\'re cooking from scratch and learning the core skills that carry you through all 4 weeks.',
+    saturday:{
+      title:'Saturday — Grocery Run',
+      tasks:['Buy everything on the Week 1 shopping list.',
+        'This week is the biggest spend — you\'re buying spices and pantry items that last all month.',
+        'Go store-brand on rice, beans, canned tomatoes, and pasta.',
+        'Pick avocados that are still firm — they\'ll be ripe by Tuesday.']},
+    sunday:{
+      title:'Sunday — Power Prep (~90 min)',
+      blocks:[
+        {label:'🍚 Rice (15 min)',tasks:['Rinse 3 cups white rice under cold water until water runs clear.','Cook in pot: 3 cups rice + 4.5 cups water + 1 tsp salt. Bring to boil, cover, reduce to LOW, cook 18 min. Do NOT open the lid.','Let sit covered 5 min. Fluff with fork. Store in a large container in the fridge.','This rice covers Mon/Thu lunch bowls, Wed/Fri lunches, and the fajita bowl base.']},
+        {label:'🫘 Beans (5 min)',tasks:['Open 2 cans of black beans. Drain and rinse in a colander.','Toss with ½ tsp cumin, ½ tsp garlic powder, pinch of salt.','Divide into 4 small containers or zip bags.','Use for rice bowls (Mon/Thu/Fri lunch) and egg burritos throughout the week.']},
+        {label:'🥣 Overnight Oats (10 min)',tasks:['Make 3 jars at once (for Wed, Sun, and one more).','Each jar: ½ cup rolled oats + ½ cup milk + 1 tbsp peanut butter + 1 tsp honey + pinch of salt.','Stir, lid on, refrigerate. Ready in 4 hours, best overnight.']},
+        {label:'🥚 Hard Boiled Eggs (12 min)',tasks:['Place 6 eggs in a pot. Cover with cold water.','Bring to a boil. Once boiling, turn off heat, cover, wait exactly 10 min.','Transfer eggs to a bowl of ice water for 5 min. Peel or store unpeeled in fridge.','Use as grab-and-go protein all week — on rice bowls, as snacks, on avocado toast.']},
+        {label:'🧅 Chop Veggies (10 min)',tasks:['Dice 2 onions: store in a zip bag in the fridge. Use all week for tacos, fajitas, soup.','Slice 2 bell peppers into strips: store in another zip bag. Ready for fajita bowl Wed dinner.','Mince 1 whole head of garlic or use pre-minced jar. Store in small container.']},
+      ]},
+    weekday:{
+      title:'Weekday Shortcuts',
+      tasks:['Mon: Pull out prepped rice + beans → microwave 2 min = lunch done in 2 min.',
+        'Tue: Leftover taco meat from Monday — just warm in the pan 3 min.',
+        'Wed: Oats are already in the fridge. Grab and go.',
+        'Thu: Leftover fajita bowl — reheat in pan 3 min, tastes better than first night.',
+        'Fri: Rice bowls again — use last of the prepped rice.',
+        'Sat: No prep needed — nachos and birria tacos are weekend cook time.',
+        'Sun: Make a fresh batch of overnight oats while soup simmers. Set yourself up again.']}
+  },
+  { // Week 2
+    overview:'You\'ve got the basics down. This week you\'re making enchiladas, cacio e pepe, and fried rice — all next-level dishes that are still beginner-friendly.',
+    saturday:{
+      title:'Saturday — Grocery Run',
+      tasks:['Check your pantry first — you should still have rice, spices, olive oil, most canned goods.',
+        'Main fresh buys this week: chicken, ground beef, chorizo, produce.',
+        'Pick up 2 avocados and let them ripen on the counter.',
+        'Buy a fresh bag of tortilla chips — you\'ll need them for nachos Saturday.']},
+    sunday:{
+      title:'Sunday — Power Prep (~80 min)',
+      blocks:[
+        {label:'🍚 Rice (15 min)',tasks:['Cook 3 cups rice same as Week 1.',
+          'IMPORTANT: Set aside 1 cup of cooked rice in a separate container and let it cool COMPLETELY (for Saturday\'s fried rice — cold rice is essential).','Store the rest normally in a big container for the week\'s bowls and burritos.']},
+        {label:'🍗 Cook Chicken (30 min)',tasks:['Season all 4 chicken thighs with: 1 tsp garlic powder + 1 tsp paprika + 1 tsp cumin + salt + pepper.',
+          'Bake at 400°F for 25–28 min until internal temp hits 165°F (or juices run clear).',
+          'Let cool 5 min. Shred 2 thighs with two forks — for Wed\'s enchiladas and Thu\'s leftovers.',
+          'Store remaining 2 thighs whole in fridge — for Thursday one-pan chicken & rice dinner.']},
+        {label:'🫘 Beans (5 min)',tasks:['Open 2 cans black beans and 1 can refried beans.',
+          'Season black beans with cumin and garlic powder. Divide into containers.',
+          'Keep refried beans in their can with a lid or transfer to a small container.']},
+        {label:'🥣 Overnight Oats (8 min)',tasks:['Make 2 jars for Mon and Wed morning.','Same recipe: oats + milk + peanut butter + honey + salt.']},
+        {label:'🧅 Chop Veggies (10 min)',tasks:['Dice 2 onions and store in a zip bag.',
+          'Dice 2 potatoes small (for Mon\'s picadillo dinner) — store in water in a bowl to keep them from browning.',
+          'Slice 1 bell pepper into strips for quesadilla fillings.']},
+      ]},
+    weekday:{
+      title:'Weekday Shortcuts',
+      tasks:['Mon: Picadillo takes 25 min — start it when you get home. Make extra for Tuesday lunch.',
+        'Tue: Leftover picadillo — pile it over rice, done in 5 min.',
+        'Wed: Oats in fridge, enchilada filling already shredded — dinner takes 25 min total.',
+        'Thu: One-pan chicken & rice — the 2 whole thighs from Sunday go in here.',
+        'Sat: Fried rice uses the COLD rice you set aside Sunday. Don\'t forget to take it out.',
+        'Sun: Prep oats and cook beans for Week 3\'s Monday before bed.']}
+  },
+  { // Week 3
+    overview:'You\'re getting more confident now. This week introduces arroz con pollo, a creamy pasta, lentil soup, and migas — slightly more involved but all totally doable.',
+    saturday:{
+      title:'Saturday — Grocery Run',
+      tasks:['Pick up red lentils — find them in the rice/beans or health food aisle, usually ~$2/bag.',
+        'Buy bolillo or hoagie rolls for the torta (Mexican sandwich) — great for using up leftover proteins.',
+        'Get penne pasta and heavy cream or extra milk for the pasta dish Thursday.',
+        'Buy 2 jalapeños fresh for migas — or just use the canned jalapeños you already have.']},
+    sunday:{
+      title:'Sunday — Power Prep (~85 min)',
+      blocks:[
+        {label:'🍚 Rice (15 min)',tasks:['Cook 3 cups rice as usual.',
+          'This rice is mainly for Mon/Thu lunch bowls and arroz con pollo base.',
+          'You won\'t need cold rice for fried rice this week, so no need to set any aside.']},
+        {label:'🍗 Cook Chicken for Soup (35 min)',tasks:['This week you\'re making chicken soup Wednesday — and using the broth all week.',
+          'Put 2 chicken thighs + 4 cups water + ½ onion + 2 garlic cloves + salt in a pot.',
+          'Bring to boil, simmer 25 min.',
+          'Remove chicken, shred with two forks. Store shredded chicken in one container.',
+          'KEEP the broth — it\'s liquid gold. Store in a large jar or container.',
+          'Wednesday: add veggies and rice to the broth, reheat, add chicken. Soup is done in 10 min instead of 30.']},
+        {label:'🥣 Overnight Oats (8 min)',tasks:['Make 3 jars for Tue, Thu, and one more.',
+          'Add a sliced banana to each if you have them — it\'s even better.']},
+        {label:'🧅 Chop Veggies (10 min)',tasks:['Dice 2 onions. Store in zip bag.',
+          'Slice 2 bell peppers for the fajita bowl Saturday.',
+          'Dice 2 tomatoes and store — for migas Mon morning and torta Wed lunch.',
+          'If you have jalapeños, seed and dice them — store in small bag.']},
+        {label:'🫘 Beans (5 min)',tasks:['Open and season 2 cans of black beans as usual.',
+          'Keep 1 can of refried beans unopened until Wednesday torta day.']},
+      ]},
+    weekday:{
+      title:'Weekday Shortcuts',
+      tasks:['Mon: Migas breakfast takes 10 min — crush chips into eggs and go. Arroz con pollo is a 30-min dinner but very hands-off once covered.',
+        'Tue: Leftover arroz con pollo — reheat in pan with a splash of water to loosen.',
+        'Wed: Chicken soup is 10 min because you prepped the broth and chicken on Sunday!',
+        'Thu: Creamy pasta takes 25 min — start it right when you get home.',
+        'Sat: Fajita bowl — all your bell peppers are already sliced. Just sear and go.',
+        'Sun: Make lentil soup — it\'s only 25 min and the leftovers feed you Monday too.']}
+  },
+  { // Week 4
+    overview:'Final week. You know what you\'re doing now. Mix and match your favorite meals, use up what\'s left in your pantry, and meal prep like a pro.',
+    saturday:{
+      title:'Saturday — Grocery Run',
+      tasks:['This is your lightest shopping week — pantry has most of what you need.',
+        'Focus on fresh: eggs, chicken, avocados, produce.',
+        'Check your spice jars before buying more — you probably still have most of them.',
+        'Buy bolillo rolls for torta Saturday lunch.',
+        'Splurge on a parmesan wedge for cacio e pepe — it\'s worth it for the last week.']},
+    sunday:{
+      title:'Sunday — Power Prep (~75 min — You\'re Faster Now)',
+      blocks:[
+        {label:'🍚 Rice (15 min)',tasks:['Cook 3 cups rice as usual.',
+          'Set aside 1.5 cups of cooked rice in a flat container — let it cool completely for Friday\'s chorizo fried rice.',
+          'Store the rest normally.']},
+        {label:'🍗 Cook All Your Chicken (30 min)',tasks:['Season all 4 thighs generously with cumin, chili powder, garlic powder, paprika, salt.',
+          'Bake at 400°F for 25–28 min.',
+          'Shred ALL of it while warm. Store in one big container.',
+          'You\'ll use it in: arroz con pollo (Wed), enchiladas (Thu), torta (Sat), and rice bowls.']},
+        {label:'🫘 Beans & Prep (10 min)',tasks:['Open and season black beans for the week.',
+          'Open refried beans — keep in container for burritos and tostadas.',
+          'Dice 2 onions and slice 2 bell peppers. Store in zip bags.']},
+        {label:'🥣 Overnight Oats (8 min)',tasks:['Make 2 jars for Thu and any other morning.',
+          'This week try adding cinnamon and a mashed banana to the jar — big upgrade.']},
+        {label:'🧅 Extra Veg Prep (8 min)',tasks:['Dice 2 tomatoes for migas and tortas.',
+          'Seed and mince 2 jalapeños if using fresh ones.',
+          'Squeeze all your limes into a small jar now — saves time all week.']},
+      ]},
+    weekday:{
+      title:'Weekday Shortcuts',
+      tasks:['You have pre-shredded chicken this week — it makes Mon burrito, Wed arroz con pollo, Thu enchiladas, and Sat torta all much faster.',
+        'Mon–Tue: Picadillo + leftover system is your most efficient dinner/lunch combo now.',
+        'Wed: Arroz con pollo with pre-cooked chicken cuts it from 30 to 20 min.',
+        'Fri: Cold rice is already set aside — chorizo fried rice is a 15 min cook.',
+        'Sun: You\'re done with the plan! Write down your 3 favorite meals to keep cooking beyond this month.']}
+  },
+];
+
+// ════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════
+let curSched = 0, curShop = 0, curPrep = 0;
+const checked = {};
+const openPrep = {};
+
+// ════════════════════════════════════════
+//  RENDER: SCHEDULE
+// ════════════════════════════════════════
+function renderSchedTabs(){
+  const el = document.getElementById('sched-tabs');
+  el.innerHTML = [1,2,3,4].map((w,i)=>
+    `<button class="wtab${i===curSched?' active':''}" onclick="switchSched(${i})">Week ${w}</button>`
+  ).join('');
+}
+function renderSched(){
+  const week = WEEKS[curSched];
+  const el = document.getElementById('sched-content');
+  el.innerHTML = week.map(day=>`
+    <div class="day-card">
+      <div class="day-label">${day.day.toUpperCase()}</div>
+      ${day.meals.map(m=>{
+        const r = RX.find(x=>x.id===m.id);
+        const cat = r ? r.cat[0] : 'us';
+        return `<div class="meal-row" onclick="openOverlay('${m.id}')">
+          <div class="mti">${TI[m.type]}</div>
+          <div class="mi">
+            <div class="mn">${r?r.name:m.id}</div>
+            <div class="mb">
+              <span class="badge ${CB[cat]}">${CL[cat]}</span>
+              <span class="badge bt">⏱ ${m.time}</span>
+            </div>
+          </div>
+          <div class="ma">›</div>
+        </div>`;
+      }).join('')}
+    </div>`).join('');
+}
+function switchSched(i){
+  curSched=i; renderSchedTabs(); renderSched();
+  document.getElementById('s-schedule').scrollTop=0;
+}
+
+// ════════════════════════════════════════
+//  RENDER: RECIPES
+// ════════════════════════════════════════
+function renderFilterRow(){
+  const row = document.getElementById('filter-row');
+  const cats = [{k:'all',l:'All ('+RX.length+')'},{k:'mx',l:'🌮 Mexican'},{k:'us',l:'🍔 American'},{k:'it',l:'🍝 Italian'},{k:'breakfast',l:'🌅 Breakfast'}];
+  row.innerHTML = cats.map(c=>`<button class="fpill${c.k==='all'?' active':''}" onclick="filterR('${c.k}',this)">${c.l}</button>`).join('');
+}
+function renderRecipes(filter='all'){
+  const list = document.getElementById('recipe-list');
+  const fx = filter==='all'?RX:RX.filter(r=>r.cat.includes(filter));
+  list.innerHTML = fx.map(r=>`
+    <div class="rc" id="rc-${r.id}">
+      <div class="rh" onclick="toggleRC('${r.id}')">
+        <div class="re">${r.emoji}</div>
+        <div class="rmc">
+          <div class="rt">${r.name}</div>
+          <div class="rmb">
+            ${r.cat.map(c=>`<span class="badge ${CB[c]||'bt'}">${c==='breakfast'?'🌅 Breakfast':CL[c]||c}</span>`).join('')}
+            <span class="badge bt">⏱ ${r.time}</span>
+          </div>
+        </div>
+        <div class="rr">
+          <div class="rcost">${r.cost}</div>
+          <div class="rcost-sub">/serving</div>
+          <div class="xicon">⌄</div>
+        </div>
+      </div>
+      <div class="rb">
+        <div class="rl">Ingredients</div>
+        <div class="iw">${r.ing.map(i=>`<span class="ic">${i}</span>`).join('')}</div>
+        <div class="rl">Steps</div>
+        <ol class="sol">${r.steps.map(s=>`<li><span>${s}</span></li>`).join('')}</ol>
+        <div class="tbox">${r.tip}</div>
+      </div>
+    </div>`).join('');
+}
+function toggleRC(id){
+  const el=document.getElementById('rc-'+id);
+  el.classList.toggle('open');
+  if(el.classList.contains('open')) setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'nearest'}),60);
+}
+function filterR(f,btn){
+  document.querySelectorAll('.fpill').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderRecipes(f);
+  document.getElementById('s-recipes').scrollTop=0;
+}
+
+// ════════════════════════════════════════
+//  RENDER: SHOPPING
+// ════════════════════════════════════════
+function renderShopTabs(){
+  const el=document.getElementById('shop-tabs');
+  el.innerHTML=[1,2,3,4].map((w,i)=>
+    `<button class="wtab${i===curShop?' active':''}" onclick="switchShop(${i})">Week ${w}</button>`
+  ).join('');
+}
+function renderShop(){
+  const d=SHOP[curShop];
+  document.getElementById('shop-amt').textContent=d.total;
+  document.getElementById('shop-sub').textContent=d.sub;
+  document.getElementById('shop-note').textContent=d.note;
+  const el=document.getElementById('shop-content');
+  el.innerHTML=d.cats.map((cat,ci)=>{
+    const key=`${curShop}-${ci}`;
+    const isOpen=openPrep['s'+key]!==false; // default open
+    return `<div class="scat${isOpen?' open':''}" id="sc-${key}">
+      <div class="scath" onclick="toggleShopCat('${key}')">
+        <span>${cat.cat}</span>
+        <span class="sct">⌄</span>
+      </div>
+      <div class="scatb">
+        ${cat.items.map((item,ii)=>{
+          const ck=`${curShop}-${ci}-${ii}`;
+          const isDone=!!checked[ck];
+          return `<div class="si${isDone?' done':''}" id="si-${ck}" onclick="toggleItem('${ck}','${key}',${ci},${ii})">
+            <div class="scb${isDone?' chk':''}" id="scb-${ck}"></div>
+            <span class="sin">${item.n}</span>
+            <span class="sip">${item.p}</span>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+function toggleShopCat(key){
+  const el=document.getElementById('sc-'+key);
+  el.classList.toggle('open');
+  openPrep['s'+key]=el.classList.contains('open');
+}
+function toggleItem(ck){
+  checked[ck]=!checked[ck];
+  const si=document.getElementById('si-'+ck);
+  const cb=document.getElementById('scb-'+ck);
+  si.classList.toggle('done',checked[ck]);
+  cb.classList.toggle('chk',checked[ck]);
+}
+function switchShop(i){
+  curShop=i; renderShopTabs(); renderShop();
+  document.getElementById('s-shopping').scrollTop=0;
+}
+
+// ════════════════════════════════════════
+//  RENDER: MEAL PREP
+// ════════════════════════════════════════
+function renderPrepTabs(){
+  const el=document.getElementById('prep-tabs');
+  el.innerHTML=[1,2,3,4].map((w,i)=>
+    `<button class="wtab${i===curPrep?' active':''}" onclick="switchPrep(${i})">Week ${w}</button>`
+  ).join('');
+}
+function renderPrep(){
+  const d=PREP[curPrep];
+  const el=document.getElementById('prep-content');
+
+  // Hero overview
+  let html=`<div class="prep-hero">
+    <div class="prep-hero-title">Week ${curPrep+1} Prep Plan</div>
+    <div class="prep-hero-text">${d.overview}</div>
+  </div>`;
+
+  // Saturday section
+  html+=makePrepSection('sat'+curPrep, '🛒', d.saturday.title, 'Before Sunday prep',
+    d.saturday.tasks.map(t=>`<div class="prep-task">${t}</div>`).join(''), true);
+
+  // Sunday blocks
+  const sunInner = d.sunday.blocks.map((blk,bi)=>{
+    const bkey='blk'+curPrep+'-'+bi;
+    const isOpen=openPrep[bkey]!==false;
+    return `<div class="prep-section${isOpen?' open':''}" id="ps-${bkey}" style="margin:0 0 8px;border-radius:10px;">
+      <div class="prep-sh" onclick="togglePS('${bkey}')">
+        <div class="prep-stitle" style="font-size:.95rem;">${blk.label}</div>
+        <div class="prep-sx" style="margin-left:auto;">⌄</div>
+      </div>
+      <div class="prep-sb" style="padding:8px 12px 10px;">
+        ${blk.tasks.map(t=>`<div class="prep-task">${t}</div>`).join('')}
+      </div>
+    </div>`;
+  }).join('');
+  html+=makePrepSection('sun'+curPrep, '🍚', d.sunday.title, '~' + (curPrep===0?'90':curPrep===1?'80':curPrep===2?'85':'75') + ' min active', sunInner, true);
+
+  // Weekday shortcuts
+  html+=makePrepSection('wd'+curPrep, '📱', d.weekday.title, 'Mon–Sun quick reference',
+    d.weekday.tasks.map(t=>`<div class="prep-task">${t}</div>`).join(''), true);
+
+  // Spices reminder only on week 1
+  if(curPrep===0){
+    html+=makePrepSection('spice0','🌶️','Essential Spices — Buy Once','These last all 4 weeks',
+      `<div class="spice-grid">
+        ${['Cumin','Chili Powder','Garlic Powder','Onion Powder','Paprika','Oregano','Red Pepper Flakes','Turmeric'].map(s=>`<div class="spice-pill">${s}</div>`).join('')}
+      </div>`, false);
+  }
+
+  el.innerHTML=html;
+}
+
+function makePrepSection(id, icon, title, sub, innerHtml, defaultOpen){
+  const isOpen = openPrep['prep'+id] !== undefined ? openPrep['prep'+id] : defaultOpen;
+  return `<div class="prep-section${isOpen?' open':''}" id="ps-prep${id}">
+    <div class="prep-sh" onclick="togglePS('prep${id}')">
+      <div class="prep-si">${icon}</div>
+      <div class="prep-stxt">
+        <div class="prep-stitle">${title}</div>
+        <div class="prep-ssub">${sub}</div>
+      </div>
+      <div class="prep-sx">⌄</div>
+    </div>
+    <div class="prep-sb">${innerHtml}</div>
+  </div>`;
+}
+
+function togglePS(id){
+  const el=document.getElementById('ps-'+id);
+  if(!el)return;
+  el.classList.toggle('open');
+  openPrep[id]=el.classList.contains('open');
+}
+function switchPrep(i){
+  curPrep=i; renderPrepTabs(); renderPrep();
+  document.getElementById('s-prep').scrollTop=0;
+}
+
+// ════════════════════════════════════════
+//  RECIPE OVERLAY
+// ════════════════════════════════════════
+function openOverlay(id){
+  const r=RX.find(x=>x.id===id);
+  if(!r)return;
+  document.getElementById('rov-title').textContent=r.name;
+  document.getElementById('rov-body').innerHTML=`
+    <div class="rov-emoji">${r.emoji}</div>
+    <div class="rov-name">${r.name}</div>
+    <div class="rov-badges">
+      ${r.cat.map(c=>`<span class="badge ${CB[c]||'bt'}">${c==='breakfast'?'🌅 Breakfast':CL[c]||c}</span>`).join('')}
+      <span class="badge bt">⏱ ${r.time}</span>
+      <span class="badge" style="background:rgba(42,157,143,.2);color:#5dd6ca;">${r.cost}/serving</span>
+    </div>
+    <div class="rl">Ingredients</div>
+    <div class="iw">${r.ing.map(i=>`<span class="ic">${i}</span>`).join('')}</div>
+    <div class="rl">Steps</div>
+    <ol class="sol">${r.steps.map(s=>`<li><span>${s}</span></li>`).join('')}</ol>
+    <div class="tbox">${r.tip}</div>
+    <div style="height:2rem;"></div>`;
+  document.getElementById('rov').classList.add('open');
+  document.getElementById('rov').scrollTop=0;
+}
+function closeOverlay(){
+  document.getElementById('rov').classList.remove('open');
+}
+
+// ════════════════════════════════════════
+//  NAVIGATION
+// ════════════════════════════════════════
+const SCREEN_MAP={home:'s-home',schedule:'s-schedule',recipes:'s-recipes',shopping:'s-shopping',prep:'s-prep'};
+function goTo(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(SCREEN_MAP[name]).classList.add('active');
+  const nb=document.getElementById('nav-'+name);
+  if(nb)nb.classList.add('active');
+  document.getElementById(SCREEN_MAP[name]).scrollTop=0;
+}
+
+// ════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════
+renderSchedTabs(); renderSched();
+renderFilterRow(); renderRecipes();
+renderShopTabs(); renderShop();
+renderPrepTabs(); renderPrep();
+</script>
+</body>
+</html>
